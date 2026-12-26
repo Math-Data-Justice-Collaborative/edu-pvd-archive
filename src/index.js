@@ -1,4 +1,5 @@
 const createBasemap = require("./basemap");
+const resolveImageUrl = require("./chapter-media");
 
 $(window).on("load", function () {
   // function isElementInView(element) {
@@ -303,14 +304,13 @@ $(window).on("load", function () {
         wav: "audio",
       };
 
-      var mediaExt = c[medialink]
-        ? c[medialink].split(".").pop().toLowerCase()
-        : "";
+      const mediaUrl = resolveImageUrl(c[medialink] || "");
+      var mediaExt = mediaUrl.split(".").pop().toLowerCase();
       var mediaType = mediaTypes[mediaExt] || "img";
 
       if (mediaType) {
         media = $("<" + mediaType + ">", {
-          src: c[medialink],
+          src: mediaUrl,
           controls: mediaType === "audio" ? "controls" : "",
           alt: c["Chapter"],
         });
@@ -319,8 +319,8 @@ $(window).on("load", function () {
           getSetting("_enableLightbox") === "yes" ? true : false;
         if (enableLightbox && mediaType === "img") {
           var lightboxWrapper = $("<a></a>", {
-            "data-lightbox": c[medialink],
-            href: c[medialink],
+            "data-lightbox": mediaUrl,
+            href: mediaUrl,
             "data-title": c["Chapter"],
             "data-alt": c["Chapter"],
           });
@@ -380,14 +380,24 @@ $(window).on("load", function () {
         wav: "audio",
       };
 
-      var mediaExt2 = c[medialink]
-        ? c[medialink].split(".").pop().toLowerCase()
-        : "";
+      const secondaryUrl = resolveImageUrl(c[medialink2] || "");
+      const reportCard = /^https:\/\/reportcard\.ride\.ri\.gov\//i;
+      const isReportCard = reportCard.test(secondaryUrl);
+      var mediaExt2 = secondaryUrl.split(".").pop().toLowerCase();
       var mediaType2 = mediaTypes[mediaExt2] || "img";
 
-      if (mediaType2) {
+      // School profiles are web pages. Prefer the chapter's dedicated report-card link.
+      if (isReportCard && !(c[sourcename] && reportCard.test(c[sourcelink]))) {
+        source2 = $("<a>", {
+          text: c[sourcename2] || "RI report card",
+          href: secondaryUrl,
+          target: "_blank",
+          rel: "noopener",
+          class: "source",
+        });
+      } else if (secondaryUrl && !isReportCard) {
         media2 = $("<" + mediaType2 + ">", {
-          src: c[medialink2],
+          src: secondaryUrl,
           controls: mediaType2 === "audio" ? "controls" : "",
           alt: c["Chapter"],
         });
@@ -396,8 +406,8 @@ $(window).on("load", function () {
           getSetting("_enableLightbox") === "yes" ? true : false;
         if (enableLightbox && mediaType2 === "img") {
           var lightboxWrapper = $("<a></a>", {
-            "data-lightbox": c[medialink2],
-            href: c[medialink2],
+            "data-lightbox": secondaryUrl,
+            href: secondaryUrl,
             "data-title": c["Chapter"],
             "data-alt": c["Chapter"],
           });
@@ -434,7 +444,7 @@ $(window).on("load", function () {
         .append(media && c[medialink] ? mediaContainer : "")
         .append(media ? source : "")
         .append(media2 && c[medialink2] ? mediaContainer2 : "")
-        .append(media2 ? source2 : "")
+        .append(media2 || isReportCard || c[sourcename2] ? source2 : "")
         .append('<h2 class="translate-title"> Descripción </h2>')
         .append(
           `<button class='listen listen-${i} ' ><span>Escucha</span> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"><path d="M6 7l8-5v20l-8-5v-10zm-6 10h4v-10h-4v10zm20.264-13.264l-1.497 1.497c1.847 1.783 2.983 4.157 2.983 6.767 0 2.61-1.135 4.984-2.983 6.766l1.498 1.498c2.305-2.153 3.735-5.055 3.735-8.264s-1.43-6.11-3.736-8.264zm-.489 8.264c0-2.084-.915-3.967-2.384-5.391l-1.503 1.503c1.011 1.049 1.637 2.401 1.637 3.888 0 1.488-.623 2.841-1.634 3.891l1.503 1.503c1.468-1.424 2.381-3.309 2.381-5.394z"/></svg></button>`
